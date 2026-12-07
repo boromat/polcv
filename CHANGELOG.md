@@ -25,6 +25,16 @@ All notable changes to PolCV are recorded here. The format follows
   before. Pay ranges per day or per year are now labelled as such instead of "/ mies.", and
   umowa o dzieło is named in full instead of "uod".
 
+### Security
+
+- **The development tools no longer pull in packages with known flaws.** ESLint and
+  typescript-eslint brought minimatch 11.0.9, whose shared cache of patterns a `__proto__` key in
+  the options could poison, so that one call changed whether later calls with the same pattern
+  ignore case, an advisory of low severity. ESLint also brought cross-spawn 7.0.6, open to command
+  and argument injection on Windows, advisories of critical and high severity. Both were
+  development tools only, never part of the app, but GitHub flagged them. minimatch 11.0.10 and
+  cross-spawn 7.1.2, within the ranges ESLint allows, fix them, and `npm audit` finds nothing.
+
 ## [1.4.3] - 2026-11-22
 
 ### Changed
