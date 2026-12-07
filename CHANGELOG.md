@@ -6,6 +6,8 @@ All notable changes to PolCV are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-07
+
 ### Added
 
 - **The best matching offers from all roles at the top of Offers.** Above the roles, a card lists
@@ -453,7 +455,8 @@ All notable changes to PolCV are recorded here. The format follows
 First public release: a CV tailored to one job posting, scored the way an ATS and an AI recruiter
 would, with a career advisor, interview prep, cover letters and optional masking with polanon.
 
-[Unreleased]: https://github.com/boromat/polcv/compare/v1.4.3...HEAD
+[Unreleased]: https://github.com/boromat/polcv/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/boromat/polcv/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/boromat/polcv/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/boromat/polcv/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/boromat/polcv/compare/v1.4.0...v1.4.1
