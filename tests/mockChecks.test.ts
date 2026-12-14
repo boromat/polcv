@@ -101,6 +101,13 @@ describe('próbna rozmowa: mocniejsza wersja nie może niczego wymyślać', () =
     expect(strongerIssues('Razem z <OSOBA_1:narzędnik> prowadziłam profil firmy na Instagramie.', 'experience', src(), 'ona', 'pl')).toEqual([]);
   });
 
+  it('samo nazwisko osoby, z przypadkiem i bez, to też dana z wejścia', () => {
+    // polanon 0.5 maskuje nazwisko napisane bez imienia tokenem tej osoby z dopiskiem "nazwisko" i przypadkiem, gdy
+    // go ma, a jego notka o tokenach mówi o tym modelowi, więc model może taki token napisać w mocniejszej wersji.
+    expect(strongerIssues('Razem z <OSOBA_1:nazwisko> prowadziłam profil firmy na Instagramie.', 'experience', src(), 'ona', 'pl')).toEqual([]);
+    expect(strongerIssues('Razem z <OSOBA_1:nazwisko:narzędnik> prowadziłam profil firmy na Instagramie.', 'experience', src(), 'ona', 'pl')).toEqual([]);
+  });
+
   it('liczba, którą kandydat podał w tej rozmowie, jest faktem', () => {
     const answers = ['Robiłam 12 raportów miesięcznie.'];
     expect(strongerIssues('Przygotowywałam 12 raportów miesięcznie w Google Analytics 4.', 'experience', src(answers), 'ona', 'pl')).toEqual([]);
