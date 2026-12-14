@@ -6,18 +6,19 @@ All notable changes to PolCV are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-14
+
 ### Fixed
 
-- **A surname token with a case no longer fails the mock interview's stronger answer.** polanon
-  0.5 masks a surname written without the first name with its person's token and the word
-  "nazwisko", and adds the surname's case when it has one: `<OSOBA_1:nazwisko>`,
-  `<OSOBA_1:nazwisko:narzędnik>`. polanon's note about tokens tells the model about them, so the
-  model may write one. The check that the stronger answer invents nothing reads the masked text,
-  and it removed only tokens with at most one word after the colon, so "Razem z
-  <OSOBA_1:nazwisko:narzędnik> prowadziłam…" was rejected for naming something outside the
-  profile, and after three such answers the grade came without a stronger answer.
-  Tokens with two words after the colon are now taken for data from the input too, and the warning
-  about tokens left after restoring counts them as well.
+- **Mock interview grading works with polanon 0.5.0's surname token.** polanon 0.5.0 masks a
+  surname written without the first name with its person's token and the word "nazwisko", and
+  adds the surname's case when it has one: `<OSOBA_1:nazwisko>`, `<OSOBA_1:nazwisko:narzędnik>`.
+  polanon's note about tokens tells the model about them, so the model may write one. The check
+  that the stronger answer invents nothing reads the masked text, and it removed only tokens with
+  at most one word after the colon, so "Razem z <OSOBA_1:nazwisko:narzędnik> prowadziłam…" was
+  rejected for naming something outside the profile, and after three such answers the grade came
+  without a stronger answer. Tokens with two words after the colon are now taken for data from
+  the input too, and the warning about tokens left after restoring counts them as well.
 
 ## [1.5.0] - 2026-12-07
 
@@ -468,7 +469,8 @@ All notable changes to PolCV are recorded here. The format follows
 First public release: a CV tailored to one job posting, scored the way an ATS and an AI recruiter
 would, with a career advisor, interview prep, cover letters and optional masking with polanon.
 
-[Unreleased]: https://github.com/boromat/polcv/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/boromat/polcv/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/boromat/polcv/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/boromat/polcv/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/boromat/polcv/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/boromat/polcv/compare/v1.4.1...v1.4.2
