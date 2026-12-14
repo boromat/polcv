@@ -203,8 +203,11 @@ export function lengthScore(answer: string): number {
 
 /** Miejsce do uzupełnienia w mocniejszej wersji: "[ile dokumentów tygodniowo]". */
 const PLACEHOLDER = /\[[^\]\n]{1,100}\]/g;
-/** Token polanonu: dana osobowa z wejścia, nie nowy fakt; także z przypadkiem, `<OSOBA_1:narzędnik>` (polanon 0.4). */
-const TOKEN = /<[A-Z_]+_\d+(?::\p{L}+)?>/gu;
+/**
+ * Token polanonu: dana osobowa z wejścia, nie nowy fakt. Także z przypadkiem, `<OSOBA_1:narzędnik>` (polanon 0.4),
+ * i samo nazwisko osoby, z przypadkiem albo bez: `<OSOBA_1:nazwisko>`, `<OSOBA_1:nazwisko:narzędnik>` (polanon 0.5).
+ */
+const TOKEN = /<[A-Z_]+_\d+(?::\p{L}+){0,2}>/gu;
 
 export const placeholders = (s: string) => [...new Set([...s.matchAll(PLACEHOLDER)].map((m) => m[0]))];
 const withoutGaps = (s: string) => s.replace(PLACEHOLDER, ' ').replace(TOKEN, ' ');

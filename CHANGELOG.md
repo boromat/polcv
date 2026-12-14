@@ -6,6 +6,19 @@ All notable changes to PolCV are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **A surname token with a case no longer fails the mock interview's stronger answer.** polanon
+  0.5 masks a surname written without the first name with its person's token and the word
+  "nazwisko", and adds the surname's case when it has one: `<OSOBA_1:nazwisko>`,
+  `<OSOBA_1:nazwisko:narzędnik>`. polanon's note about tokens tells the model about them, so the
+  model may write one. The check that the stronger answer invents nothing reads the masked text,
+  and it removed only tokens with at most one word after the colon, so "Razem z
+  <OSOBA_1:nazwisko:narzędnik> prowadziłam…" was rejected for naming something outside the
+  profile, and after three such answers the grade came without a stronger answer.
+  Tokens with two words after the colon are now taken for data from the input too, and the warning
+  about tokens left after restoring counts them as well.
+
 ## [1.5.0] - 2026-12-07
 
 ### Added

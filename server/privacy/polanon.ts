@@ -19,8 +19,11 @@ import { commandLine, requireConfirmed, runCommand } from '../commands';
 const BRIDGE = fileURLToPath(new URL('./polanon_bridge.py', import.meta.url));
 const ENV = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' };
 const MIN_PYTHON = [3, 11];
-/** Token polanonu, także z przypadkiem po dwukropku, `<OSOBA_1:celownik>` (polanon 0.4, jego CASED_TOKEN_PATTERN). */
-const TOKEN = /<[A-Z_]+_\d+(?::\p{L}+)?>/gu;
+/**
+ * Token polanonu (jego CASED_TOKEN_PATTERN), także z przypadkiem po dwukropku, `<OSOBA_1:celownik>` (polanon 0.4),
+ * i samo nazwisko osoby, z przypadkiem albo bez: `<OSOBA_1:nazwisko>`, `<OSOBA_1:nazwisko:celownik>` (polanon 0.5).
+ */
+const TOKEN = /<[A-Z_]+_\d+(?::\p{L}+){0,2}>/gu;
 /**
  * Najstarszy polanon, z którym PolCV maskuje: notka o tokenach z przypadkiem (token_instructions, od 0.4.0), ostatnia
  * kontrola przed wysłaniem (leaked_tokens, od 0.4.2) i jej dwie poprawki z 0.4.3 (słowo po dwukropku tokenu, wartość

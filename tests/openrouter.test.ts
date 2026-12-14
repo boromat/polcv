@@ -195,4 +195,22 @@ describe.skipIf(!withPolanon)('maskowanie przez polanon: notka o tokenach i toke
       warn.mockRestore();
     }
   });
+
+  it('token samego nazwiska, którego nie ma w mapowaniu, też się liczy, z przypadkiem i bez', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    replies = [ok(JSON.stringify({ name: 'Od <OSOBA_7:nazwisko> i <OSOBA_7:nazwisko:dopełniacz>', score: 1 }))];
+    try {
+      expect((await callMasked('pl')).name).toBe('Od <OSOBA_7:nazwisko> i <OSOBA_7:nazwisko:dopełniacz>');
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('zostało 2 tokenów'));
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it('token samego nazwiska wraca jako samo nazwisko, odmienione', async (ctx) => {
+    // Token nazwiska jest w polanonie od 0.5 i jego notka o tokenach o nim mówi; ze starszym ten test nie ma czego sprawdzać.
+    if (!(await polanonNotes()).pl.includes('<OSOBA_1:nazwisko')) ctx.skip();
+    replies = [ok(JSON.stringify({ name: 'List od Pani <OSOBA_1:nazwisko:dopełniacz>, podpis: <OSOBA_1:nazwisko>.', score: 1 }))];
+    expect((await callMasked('pl')).name).toBe('List od Pani Żółkiewskiej, podpis: Żółkiewska.');
+  });
 });
