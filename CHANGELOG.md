@@ -6,6 +6,17 @@ All notable changes to PolCV are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **`npm install` no longer rewrites `package-lock.json`.** typescript-eslint accepts
+  `@typescript/native` (TypeScript 7, used only by `npm run typecheck`) from 7.1 on, and the lockfile
+  held 7.0.2, so every `npm install`, also the one behind *Update PolCV* and the first `start.bat`,
+  moved it to the newest version and left the file changed. `git pull --ff-only` then refuses a
+  release that changes the lockfile, and every release does. The lockfile now holds 7.1.2, which both
+  accept. If the update stops with "Your local changes to the following files would be overwritten by
+  merge: package-lock.json", run `git checkout -- package-lock.json` in the PolCV folder once and
+  update again.
+
 ## [1.5.1] - 2026-12-14
 
 ### Fixed
