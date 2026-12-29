@@ -8,6 +8,7 @@ import { checkFormat, withoutClause } from '../server/ats/formatChecks';
 import { applyDecisions } from '../server/llm/prompts/common';
 import { TemplateIds, type CvVersion } from '../shared/schemas';
 import { blankContent, cv, profile } from './fixtures';
+import { htmlText } from './html';
 
 afterAll(() => closeBrowser());
 
@@ -78,7 +79,7 @@ describe('PDF w obie strony (render → PDF → tekst jak w ATS)', () => {
     expect(html).not.toMatch(/[–—]/);
     expect(html).toContain('07.2025 - 09.2025');
     // Bez znaczników, bo krótkie słowa ("od") są sklejone z następnym wyrazem osobnym znacznikiem.
-    expect(html.replace(/<[^>]+>/g, '')).toContain('Studiuję marketing - od 2-3 lat');
+    expect(htmlText(html)).toContain('Studiuję marketing - od 2-3 lat');
   });
 
   it('podgląd podświetla oczekujące sugestie, PDF nie', () => {

@@ -3,6 +3,7 @@ import { bindShortWords, bindText, isShortWord } from '../server/cv/typography';
 import { renderCvHtml, renderLetterHtml } from '../server/cv/render';
 import { TemplateIds, type CoverLetter } from '../shared/schemas';
 import { cv, profile } from './fixtures';
+import { htmlText } from './html';
 
 // Reguły i HTML, bez przeglądarki. Gotowy PDF (łamanie wierszy w Chromium) sprawdza tests/pdf.test.ts.
 
@@ -62,7 +63,7 @@ describe('krótkie słowa na końcu wiersza: reguły', () => {
     const row = Array.from({ length: 20 }, (_, i) => String(i + 1)).join(' ');
     const groups = [...bindText(row).matchAll(/<span class="nowrap">([^<]+)<\/span>/g)].map((m) => m[1].split(' ').length);
     expect(groups).toEqual([8, 8, 4]);
-    expect(bindText(row).replace(/<[^>]+>/g, '')).toBe(row);
+    expect(htmlText(bindText(row))).toBe(row);
   });
 });
 
@@ -92,7 +93,7 @@ describe('krótkie słowa na końcu wiersza: CV i list', () => {
       const html = renderCvHtml(cv, profile, null, mode);
       expect(html).toContain(`Studiuję marketing ${nb('i mam')} doświadczenie ${nb('w social')} media`);
       expect(html).toContain(nb('+48 600 100 200'));
-      expect(html.replace(/<[^>]+>/g, '')).toContain(cv.content.summary.text);
+      expect(htmlText(html)).toContain(cv.content.summary.text);
     }
     // Podświetlona sugestia w podglądzie dalej jest jednym znacznikiem, ze sklejaniem w środku.
     expect(renderCvHtml(cv, profile, null, 'preview')).toContain(`<mark class="suggested" data-id="b2">Zwiększenie zasięgu profilu ${nb('o ok.')} 30%</mark>`);

@@ -12,10 +12,7 @@ vi.mock('../server/cv/pdf', () => ({
     pdf: Buffer.from(''),
     pages: 1,
     fill: 0.9,
-    text: html
-      .replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '')
-      .replace(/<span class="nowrap">([^<]*)<\/span>/g, '$1')
-      .replace(/<[^>]+>/g, '\n'),
+    text: (await import('./html')).pdfLikeText(html),
   }),
 }));
 
