@@ -316,7 +316,9 @@ function RoleCard({
           <h3>{role.title}</h3>
           <div className="row" style={{ gap: 6 }}>
             <span className={`badge ${FIT_TONE[role.fit]}`}>{t('dopasowanie: {fit}', { fit: t(role.fit) })}</span>
-            <span className="badge">{t(role.seniority)}</span>
+            <span className="badge" title={role.seniority === 'junior' ? t('Wyszukiwanie obejmuje też oferty mid: często mają takie same wymagania jak junior.') : undefined}>
+              {t(role.seniority)}
+            </span>
             {role.keywords.map((k) => (
               <span key={k} className="badge">{lang === 'en' ? `"${k}"` : `„${k}”`}</span>
             ))}

@@ -117,7 +117,9 @@ describe('nofluffjobs: odrzucone przez umowę albo kwotę są sprawdzane na stro
         const url = String(input);
         calls.push({ url, ua: new Headers(init?.headers).get('User-Agent') ?? '' });
         if (url.startsWith('https://nofluffjobs.com/pl/?criteria=')) {
-          const postings = [listed('a-zlecenie-albo-dzielo', 'uod'), listed('b-tylko-b2b', 'b2b'), listed('c-zlecenie', 'zlecenie', 'Hour'), listed('d-strona-nie-dziala', 'uod'), listed('job/e-zly-adres', 'uod')];
+          // Dodatkowe zapytanie o oferty mid (stanowisko junior) w tych testach nic nie znajduje.
+          const mid = decodeURIComponent(url).includes('seniority=mid');
+          const postings = mid ? [] : [listed('a-zlecenie-albo-dzielo', 'uod'), listed('b-tylko-b2b', 'b2b'), listed('c-zlecenie', 'zlecenie', 'Hour'), listed('d-strona-nie-dziala', 'uod'), listed('job/e-zly-adres', 'uod')];
           return new Response(`<script id="serverApp-state" type="application/json">${JSON.stringify({ k: { postings } })}</script>`, { status: 200 });
         }
         const page = pages[url.replace('https://nofluffjobs.com/pl/job/', '')];
@@ -160,6 +162,66 @@ describe('nofluffjobs: odrzucone przez umowę albo kwotę są sprawdzane na stro
     const calls = stubPortals({});
     await searchRole(role, { ...prefs, city: '' });
     expect(calls.filter((c) => c.url.includes('/pl/job/'))).toEqual([]);
+  });
+});
+
+describe('nofluffjobs: stanowisko junior szuka też ofert mid', () => {
+  const role = (seniority: RoleProposal['seniority']): RoleProposal => ({ id: 'r1', title: 'data analyst', fit: 'wysokie', seniority, why: '', gaps: [], howToClose: '', keywords: ['data analyst'] });
+  const listed = (url: string, seniority: string[]) => ({ url, title: url, name: url, location: { places: [{ city: 'Remote' }] }, fullyRemote: true, seniority });
+  const remote = { ...prefs, city: '' };
+
+  /** Wyniki nofluffjobs zależne od poziomów w zapytaniu; liczba = kod błędu HTTP. Zwraca wysłane kryteria. */
+  function stubNofluff(byLevels: Record<string, ReturnType<typeof listed>[] | number>) {
+    const criteria: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string) => {
+        const url = String(input);
+        if (!url.startsWith('https://nofluffjobs.com/pl/?criteria=')) return new Response('<html></html>', { status: 200 });
+        const sent = decodeURIComponent(url.slice(url.indexOf('criteria=') + 'criteria='.length));
+        criteria.push(sent);
+        const found = byLevels[/seniority=(\S+)/.exec(sent)?.[1] ?? ''] ?? [];
+        if (typeof found === 'number') return new Response('', { status: found });
+        return new Response(`<script id="serverApp-state" type="application/json">${JSON.stringify({ k: { postings: found } })}</script>`, { status: 200 });
+      }),
+    );
+    return criteria;
+  }
+
+  it('drugie, osobne zapytanie o poziom mid; oferty z obu trafiają do wyników, a mid z seniorem odpada', async () => {
+    const criteria = stubNofluff({
+      'trainee,junior': [listed('junior-analityk', ['Junior'])],
+      mid: [listed('mid-analityk', ['Mid']), listed('mid-senior-analityk', ['Mid', 'Senior']), listed('junior-analityk', ['Junior', 'Mid'])],
+    });
+    const r = await searchRole(role('junior'), remote);
+    expect(criteria).toEqual(['keyword=data analyst seniority=trainee,junior city=remote', 'keyword=data analyst seniority=mid city=remote']);
+    expect(r.kept.map((l) => [l.title, l.seniority])).toEqual([['junior-analityk', 'Junior'], ['mid-analityk', 'Mid']]);
+    expect(r.stats).toEqual({ duplikaty: 1, 'dla bardziej doświadczonych': 1 });
+    expect(r.errors).toEqual([]);
+  });
+
+  it('gdy zapytanie o mid się nie uda, zostają oferty juniorskie', async () => {
+    stubNofluff({ 'trainee,junior': [listed('junior-analityk', ['Junior'])], mid: 503 });
+    const r = await searchRole(role('junior'), remote);
+    expect(r.kept.map((l) => l.title)).toEqual(['junior-analityk']);
+    expect(r.errors).toEqual([]);
+  });
+
+  it('gdy główne zapytanie się nie uda, jest błąd portalu i nie ma zapytania o mid', async () => {
+    const criteria = stubNofluff({ 'trainee,junior': 503, mid: [listed('mid-analityk', ['Mid'])] });
+    const r = await searchRole(role('junior'), remote);
+    expect(criteria).toEqual(['keyword=data analyst seniority=trainee,junior city=remote']);
+    expect(r.kept).toEqual([]);
+    expect(r.errors).toEqual(['nofluffjobs: nie udało się pobrać części wyników.']);
+  });
+
+  it('staż i mid szukają jak wcześniej: jedno zapytanie', async () => {
+    const forIntern = stubNofluff({});
+    await searchRole(role('staż'), remote);
+    expect(forIntern).toEqual(['keyword=data analyst seniority=trainee,junior city=remote']);
+    const forMid = stubNofluff({});
+    await searchRole(role('mid'), remote);
+    expect(forMid).toEqual(['keyword=data analyst seniority=junior,mid city=remote']);
   });
 });
 

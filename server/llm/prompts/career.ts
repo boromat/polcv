@@ -67,7 +67,7 @@ export async function proposeRoles(profile: Profile, career: Career) {
 }
 
 const RANK_SYSTEM = () => `Oceniasz, na ile oferty pracy pasują do kandydata (student/junior) i jakie ma szanse. Dla każdej oferty: "match" 0-100 (realna szansa + dopasowanie umiejętności i poziomu) oraz "reason" - jedno krótkie zdanie ${forUser()} (maks. 15 słów), np. "Zgadza się SQL i Power BI, ale wymagają 2 lat doświadczenia".
-Oceniaj tylko na podstawie podanych danych oferty - nie wymyślaj wymagań. Oferty dla wyraźnie bardziej doświadczonych osób oceniaj nisko. Zwróć ocenę dla KAŻDEGO "id".`;
+Oceniaj tylko na podstawie podanych danych oferty - nie wymyślaj wymagań. Oferty dla wyraźnie bardziej doświadczonych osób oceniaj nisko. Sam poziom "mid" tego nie przesądza: takie oferty często mają te same wymagania co juniorskie, więc oceniaj je po umiejętnościach, a niżej dopiero wtedy, gdy oferta podaje lata doświadczenia, których kandydat nie ma. Zwróć ocenę dla KAŻDEGO "id".`;
 
 export async function rankOffers(profile: Profile, career: Career, role: RoleProposal, leads: JobLead[]) {
   const candidate = {

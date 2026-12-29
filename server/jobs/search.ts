@@ -56,7 +56,10 @@ export function mapContract(raw: string): string {
 
 // ---------- nofluffjobs ----------
 
-const NF_LEVELS: Record<Seniority, string> = { staż: 'trainee,junior', junior: 'trainee,junior', mid: 'junior,mid' };
+// Poziomy w zapytaniach do nofluffjobs: pierwsze zapytanie jest główne, kolejne dokładają oferty.
+// Stanowisko junior dostaje drugie, osobne zapytanie o oferty mid, bo często mają te same wymagania co juniorskie.
+// W jednym zapytaniu liczniejsze oferty mid wypchnęłyby juniorskie z tych stron wyników, które program czyta.
+const NF_LEVELS: Record<Seniority, string[]> = { staż: ['trainee,junior'], junior: ['trainee,junior', 'mid'], mid: ['junior,mid'] };
 const NF_CONTRACT: Record<string, string> = { permanent: 'umowa o pracę', b2b: 'B2B', zlecenie: 'umowa zlecenie', mandate: 'umowa zlecenie', internship: 'staż / praktyki' };
 const NF_PERIOD: Record<string, string> = { Hour: 'godz.', Day: 'dzień', Year: 'rok' };
 const nfContract = (type: string) => NF_CONTRACT[type] ?? mapContract(type);
@@ -172,7 +175,15 @@ async function recheckNofluff(leads: JobLead[], screened: Screened, prefs: Caree
 }
 
 async function searchNofluff(q: SearchQuery): Promise<JobLead[]> {
-  const base = `keyword=${q.phrase} seniority=${NF_LEVELS[q.seniority]}`;
+  const [main, ...more] = NF_LEVELS[q.seniority];
+  const leads = await nofluffLeads(q, main);
+  // Dodatkowe poziomy po kolei, nie naraz. Gdy takie zapytanie się nie uda, zostają oferty z głównego.
+  for (const levels of more) leads.push(...(await nofluffLeads(q, levels).catch(() => [])));
+  return leads;
+}
+
+async function nofluffLeads(q: SearchQuery, levels: string): Promise<JobLead[]> {
+  const base = `keyword=${q.phrase} seniority=${levels}`;
   if (q.scope === 'remote') return parseNofluff(await nofluffPage(`${base} city=remote`, 1));
   // Praca na miejscu: cała Polska (3 strony wyników), potem filtr odległości od miasta kandydata.
   const home = await geocodeCity(q.prefs.city);

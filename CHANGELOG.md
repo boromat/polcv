@@ -19,6 +19,17 @@ All notable changes to PolCV are recorded here. The format follows
   spaces, so the text read from the PDF, by an ATS or by copy and paste, is the same as before. A
   paragraph can take a line more than it did; the fit to one page works as before, smaller text
   first and narrower margins after. English CVs and letters are unchanged.
+- **Offers for a junior role now include mid-level postings.** Mid postings often ask for the same
+  as junior ones, and the automated search asked nofluffjobs for trainee and junior offers only.
+  For a junior role the app now sends nofluffjobs a second request for mid offers, apart from the
+  junior one, so that the more numerous mid offers cannot push junior ones off the result pages
+  the app reads; this doubles the nofluffjobs requests for such a role. If the second request
+  fails, the junior offers are kept. When more offers pass your preferences than the AI rates, a
+  mid-only offer goes after the others with an equally relevant title, and the AI is told that
+  the mid level alone is no reason for a low rating. Smart Jobs has no level filter and gave mid
+  offers already. The search links for a junior role on pracuj.pl, nofluffjobs and theprotocol.it
+  ask for the mid level too; the justjoin.it link still asks for junior only, because the way its
+  address takes two levels has not been checked. Roles at internship level are searched as before.
 
 ## [1.5.1] - 2026-12-14
 
