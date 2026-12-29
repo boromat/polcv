@@ -6,6 +6,20 @@ All notable changes to PolCV are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **A line in a Polish CV or cover letter no longer ends with a short word.** In Polish
+  typography a line should not end with a one-letter word such as "z", "w" or "i", and the preview
+  and the PDF broke lines wherever the words happened to fall: "Miałam tam kontakt z" on one line,
+  "klientami" on the next. A short word now stays with the word after it: one-letter conjunctions
+  and prepositions, two-letter ones ("we", "ze", "na", "do", "po", "od", "za", "ku", "bo", "że",
+  "by", "co", "to", "ni", "aż"), short pronouns ("go", "mu", "im", "ją", "je", "mi", "ci"), "nr",
+  a number with the word after it ("5 lat", and a phone number stays whole) and the first word of
+  a sentence with the second. The words are held together by a no-wrap span, not by non-breaking
+  spaces, so the text read from the PDF, by an ATS or by copy and paste, is the same as before. A
+  paragraph can take a line more than it did; the fit to one page works as before, smaller text
+  first and narrower margins after. English CVs and letters are unchanged.
+
 ## [1.5.1] - 2026-12-14
 
 ### Fixed

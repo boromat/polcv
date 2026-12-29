@@ -6,12 +6,16 @@ import type { Application } from '../shared/schemas';
 import * as fixtures from './fixtures';
 
 // PDF bez przeglądarki: tekst CV to treść HTML bez stylów, skryptów i znaczników (jak tekst z prawdziwego PDF).
+// Krótkie słowa sklejone z następnym wyrazem zostają w jednym wierszu, tak jak w PDF.
 vi.mock('../server/cv/pdf', () => ({
   htmlToPdf: async (html: string) => ({
     pdf: Buffer.from(''),
     pages: 1,
     fill: 0.9,
-    text: html.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '\n'),
+    text: html
+      .replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/g, '')
+      .replace(/<span class="nowrap">([^<]*)<\/span>/g, '$1')
+      .replace(/<[^>]+>/g, '\n'),
   }),
 }));
 
