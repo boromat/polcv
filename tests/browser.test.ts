@@ -20,6 +20,7 @@ function fakeBrowser() {
 afterEach(async () => {
   await closeBrowser();
   launch.mockReset();
+  vi.unstubAllEnvs();
 });
 
 describe('współdzielona przeglądarka Chromium', () => {
@@ -54,6 +55,30 @@ describe('współdzielona przeglądarka Chromium', () => {
     await withPage(async () => null);
     expect(launch).toHaveBeenCalledTimes(2);
     expect(second.newContext).toHaveBeenCalledTimes(1);
+  });
+
+  it('domyślnie startuje headless shell, który sam z niczym się nie łączy', async () => {
+    vi.stubEnv('CV_FULL_CHROMIUM', '');
+    launch.mockResolvedValue(fakeBrowser() as any);
+    await withPage(async () => null);
+    expect(launch).toHaveBeenCalledWith({ headless: true });
+  });
+
+  it('CV_FULL_CHROMIUM=1 uruchamia pełną przeglądarkę bez karty graficznej i z polem Creator jak dotąd', async () => {
+    vi.stubEnv('CV_FULL_CHROMIUM', '1');
+    const b = fakeBrowser();
+    launch.mockResolvedValue(b as any);
+    await withPage(async () => null);
+    expect(launch).toHaveBeenCalledWith({ headless: true, channel: 'chromium', args: ['--disable-gpu', '--user-agent=Chromium'] });
+    // Karty dalej przedstawiają się jako PolCV: user agent z flagi trafia tylko do metadanych PDF.
+    expect(b.newContext).toHaveBeenCalledWith({ locale: 'pl-PL', userAgent: APP_UA });
+  });
+
+  it('inna wartość niż 1 nie włącza pełnej przeglądarki', async () => {
+    vi.stubEnv('CV_FULL_CHROMIUM', 'true');
+    launch.mockResolvedValue(fakeBrowser() as any);
+    await withPage(async () => null);
+    expect(launch).toHaveBeenCalledWith({ headless: true });
   });
 
   it('przedstawia się stronom jako PolCV, a nie jako Chrome', async () => {
