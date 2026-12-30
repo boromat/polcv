@@ -110,6 +110,13 @@ $0.05-0.15. The Settings page lists the models and shows what you have spent.
 - A posting link is fetched as `PolCV/<version>`, not as a disguised browser. When a site blocks
   automated requests, the app does not try to get around it and asks you to paste the posting text.
   Links, and redirects, to this computer or the local network are not fetched.
+- PDFs are printed by Chromium in its "headless shell" build, which makes no connections of its
+  own. If every PDF takes a second or two too long (on some Windows machines each start of that
+  build is slow, for example when an antivirus scans it every time), set `CV_FULL_CHROMIUM=1` to use
+  the full Chromium that the setup already downloaded: the PDF's text and look stay the same. It is
+  off by default because the full browser contacts Google servers by itself on every start (among
+  them an update check that reports the OS version, the amount of memory and the language), which
+  the headless shell never does, and it uses about twice the memory.
 - **Optional: [polanon](https://github.com/boromat/polanon).** If Python 3.11+ and
   `pip install polanon` are available, *Ustawienia → Ochrona danych osobowych* can mask your name,
   e-mail, phone, address, company names and profile links as tokens such as `<OSOBA_1>` before
