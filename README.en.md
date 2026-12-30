@@ -175,7 +175,9 @@ these runs, so it is not yet tested on a real model. It is a small set prepared 
 
 The career advisor gives every proposed role search links for pracuj.pl, justjoin.it,
 nofluffjobs, Smart Jobs and theprotocol.it (the Smart Jobs one with the phrase and work mode only,
-the theprotocol.it one without a radius, which the portal does not have): you open them in your
+the theprotocol.it one without a radius, which the portal does not have; for a junior role the
+pracuj.pl, nofluffjobs and theprotocol.it ones ask for mid-level offers too, which often ask for
+the same, and the justjoin.it one stays junior only): you open them in your
 own browser, and the app fetches nothing. The same goes for the **reviews on GoWork** link under
 every company name (offers, History and the application page): it opens a search for
 employer reviews on GoWork.pl.
@@ -184,7 +186,9 @@ An **automated search** that fetches, filters and AI-ranks offers is available f
 and Smart Jobs, the portals whose `robots.txt` allows it. It is **off by default**; switching it
 on in Settings means you accept responsibility for using it in line with the portals' terms, for
 personal use and at a modest pace. The app identifies itself as `PolCV/<version>` with a link to this repository
-and makes only a handful of requests per role. City coordinates for the radius filter come from
+and makes only a handful of requests per role. For a junior role it also asks nofluffjobs for
+mid-level offers, in a separate request so that the more numerous mid offers do not crowd out the
+junior ones (Smart Jobs has no level filter and returns them anyway). City coordinates for the radius filter come from
 [OpenStreetMap Nominatim](https://nominatim.org) (© OpenStreetMap contributors, cached locally).
 
 Smart Jobs puts only the first 20 results of a search in the page itself (it loads the rest

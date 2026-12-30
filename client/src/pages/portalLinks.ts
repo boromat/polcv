@@ -4,9 +4,11 @@ export const PORTAL_NAMES: Record<JobLead['portal'], string> = { pracuj: 'pracuj
 
 // pracuj.pl: 1 praktykant, 3 asystent, 17 junior, 4 mid. Kod 2 ("pracownik fizyczny") jest przy każdym poziomie,
 // bo tak portal oznacza oferty dla mechaników, spawaczy czy magazynierów, bez podziału na junior i mid.
+// Stanowisko junior ma w linkach także poziom mid, bo takie oferty często mają te same wymagania.
+// justjoin.it zostaje przy samym juniorze: zapis dwóch poziomów w jego adresie nie jest sprawdzony.
 const LEVELS: Record<RoleProposal['seniority'], { pracuj: string; justjoin: string; nofluff: string; theprotocol: string }> = {
   staż: { pracuj: '1,2,3', justjoin: 'junior', nofluff: 'trainee,junior', theprotocol: 'trainee,assistant,junior' },
-  junior: { pracuj: '1,2,3,17', justjoin: 'junior', nofluff: 'trainee,junior', theprotocol: 'trainee,assistant,junior' },
+  junior: { pracuj: '1,2,3,17,4', justjoin: 'junior', nofluff: 'trainee,junior,mid', theprotocol: 'trainee,assistant,junior,mid' },
   mid: { pracuj: '2,17,4', justjoin: 'mid', nofluff: 'junior,mid', theprotocol: 'junior,mid' },
 };
 

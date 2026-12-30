@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import type { CoverLetter, CvContent, CvText, CvVersion, Profile, SectionKey, TemplateId } from '../../shared/schemas';
 import { tr } from '../i18n';
 import { plainDashes } from '../llm/strings';
+import { bindShortWords } from './typography';
 
 const require = createRequire(import.meta.url);
 
@@ -145,6 +146,7 @@ li { margin-top: 0.5mm; padding-left: 0.6mm; }
 p { margin: 0; }
 .skills-row { margin-top: 0.6mm; }
 .skills-row b { font-weight: 600; }
+.nowrap { white-space: nowrap; }
 .rodo { margin-top: calc(5mm * var(--fit)); font-size: calc(7.4pt * var(--fit)); line-height: 1.3; color: #66666c; break-inside: avoid; }
 mark.suggested { background: #ffe58f; border-bottom: 2px solid #f5a623; color: inherit; padding: 0 1px; cursor: pointer; }
 mark.suggested.focus { outline: 2px solid #f5a623; }
@@ -239,9 +241,11 @@ window.__cvFit=function(){
 })();
 </script>`
       : '';
+  // Po polsku wiersz nie kończy się na "z", "w", "i" ani innym krótkim słowie; tak samo w podglądzie i w PDF.
+  const sheet = lang === 'pl' ? bindShortWords(body) : body;
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>${fontCss(FONT_PKGS[template].pkg)}${BASE_CSS}${TEMPLATE_CSS[template]}</style><style id="page-css">${pageCss(mt, ms, mb)}</style>${extraHead}</head>
-<body><div class="sheet">${body}</div>${fitter}${guide}</body></html>`;
+<body><div class="sheet">${sheet}</div>${fitter}${guide}</body></html>`;
 }
 
 /** Tytuł jako HTML: sugestia tytułu jak każda inna (w podglądzie na żółto), bez niej zwykły tekst. */

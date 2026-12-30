@@ -1,12 +1,14 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { renderCvHtml } from '../server/cv/render';
+import { isShortWord } from '../server/cv/typography';
 import { htmlToPdf } from '../server/cv/pdf';
 import { closeBrowser, withPage } from '../server/cv/browser';
 import { RODO_STANDARD } from '../server/cv/rodo';
 import { checkFormat, withoutClause } from '../server/ats/formatChecks';
 import { applyDecisions } from '../server/llm/prompts/common';
-import { TemplateIds } from '../shared/schemas';
+import { TemplateIds, type CvVersion } from '../shared/schemas';
 import { blankContent, cv, profile } from './fixtures';
+import { htmlText } from './html';
 
 afterAll(() => closeBrowser());
 
@@ -78,7 +80,8 @@ describe('PDF w obie strony (render → PDF → tekst jak w ATS)', () => {
     const html = renderCvHtml({ ...cv, content }, profile, null, 'pdf');
     expect(html).not.toMatch(/[–—]/);
     expect(html).toContain('07.2025 - 09.2025');
-    expect(html).toContain('Studiuję marketing - od 2-3 lat');
+    // Bez znaczników, bo krótkie słowa ("od") są sklejone z następnym wyrazem osobnym znacznikiem.
+    expect(htmlText(html)).toContain('Studiuję marketing - od 2-3 lat');
   });
 
   it('podgląd podświetla oczekujące sugestie, PDF nie', () => {
@@ -146,5 +149,64 @@ describe('dopasowanie do jednej strony', () => {
   it('krótkie CV zostaje w pełnym rozmiarze', async () => {
     const fit = await fitIn(renderCvHtml(cv, profile, null, 'pdf'));
     expect(fit.scale).toBe(1);
+  });
+});
+
+describe('krótkie słowa na końcu wiersza w gotowym PDF', () => {
+  const summary =
+    'Studiuję marketing i od dwóch lat prowadzę profile firm w mediach społecznościowych. Zaczęłam od stażu w małej agencji, a potem przeszłam do pracy z klientami z branży spożywczej i z branży turystycznej. Lubię pracę z danymi i z ludźmi, bo to one pokazują, co działa, a co nie. Po studiach chcę pracować w zespole, w którym liczy się to, co da się zmierzyć i co da się poprawić.';
+  const bullets = [
+    'Prowadziłam profil firmy na Instagramie i na Facebooku: w ciągu 3 miesięcy opublikowałam 45 postów i 12 rolek, a do tego odpowiadałam na pytania klientów w komentarzach i w wiadomościach prywatnych.',
+    'Przygotowywałam co tydzień raport z wynikami w Google Analytics 4 i omawiałam go z zespołem. Na jego podstawie zmienialiśmy plan publikacji na kolejny tydzień i budżet na reklamy w wyszukiwarce.',
+    'Pomagałam w organizacji 2 wydarzeń dla klientów z branży spożywczej: od listy gości i zaproszeń po relację na żywo z sali i podsumowanie w newsletterze.',
+    'Pisałam teksty na stronę firmy i do newslettera, który co miesiąc trafia do 800 osób. Zanim tekst poszedł do wysyłki, czytała go koordynatorka i razem poprawiałyśmy to, co było niejasne.',
+    'Zebrałam w jednym arkuszu dane o klientach z 3 lat i na ich podstawie zaproponowałam, do kogo i o jakiej porze wysyłać oferty na kolejny sezon.',
+  ];
+  const fact = (text: string, id: string) => ({ id, text, status: 'fact' as const, reason: '', fallbackText: '', sourceIds: ['exp1'] });
+  const dense = (language: 'pl' | 'en'): CvVersion => ({
+    ...cv,
+    content: {
+      ...cv.content,
+      language,
+      headline: 'Studentka marketingu',
+      summary: { ...cv.content.summary, text: summary },
+      experience: [{ ...cv.content.experience[0], bullets: bullets.map((b, i) => fact(b, `d${i}`)) }],
+      certificates: [{ name: 'Kurs analityki internetowej', issuer: 'Uczelnia Testowa', date: '2025' }],
+      sectionOrder: ['summary', 'experience', 'education', 'skills', 'certificates', 'languages'],
+    },
+  });
+
+  /** Wiersze tekstu z PDF, które kończą się krótkim słowem albo samotnym pierwszym wyrazem zdania. */
+  const badEnds = (text: string) =>
+    text
+      .split('\n')
+      .map((line) => line.trim().split(/\s+/))
+      .filter((words) => {
+        const last = words.at(-1) ?? '';
+        const prev = words.at(-2);
+        return isShortWord(last) || (prev !== undefined && /[.!?]$/.test(prev) && /^\p{Lu}/u.test(last));
+      })
+      .map((words) => words.join(' '));
+
+  // Jeden szablon i dwa PDF-y, bo każdy to kilka sekund pracy przeglądarki. Reguły, pozostałe szablony i list
+  // motywacyjny sprawdza bez przeglądarki tests/typography.test.ts.
+  it('żaden wiersz nie kończy się krótkim słowem, a tekst czyta się jak wcześniej', async () => {
+    const version = dense('pl');
+    const { text: raw, pages } = await htmlToPdf(renderCvHtml(version, profile, null, 'pdf'));
+    expect(pages).toBe(1);
+    expect(badEnds(raw)).toEqual([]);
+
+    // Zwykłe spacje, bez twardych: tekst kopiuje się i wyszukuje jak przed zmianą.
+    expect(raw).not.toContain('\u00a0');
+    const flat = raw.replace(/\s+/g, ' ');
+    for (const sentence of [summary, ...bullets]) expect(flat).toContain(sentence);
+    // Nagłówek z krótkim słowem w środku dalej jest jedną linią, więc ATS go rozpozna.
+    expect(raw.split('\n').map((l) => l.trim())).toContain('Certyfikaty i kursy');
+    const fmt = checkFormat(raw, pages, version.content, profile, version.rodo.text);
+    expect(fmt.checks.filter((c) => !c.ok).map((c) => `${c.name}: ${c.detail}`)).toEqual([]);
+
+    // Dla porównania ta sama treść bez sklejania (CV oznaczone jako angielskie): tam takie wiersze są.
+    const { text: unbound } = await htmlToPdf(renderCvHtml(dense('en'), profile, null, 'pdf'));
+    expect(badEnds(unbound).length).toBeGreaterThan(0);
   });
 });
