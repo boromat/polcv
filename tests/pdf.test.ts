@@ -19,6 +19,8 @@ describe('PDF w obie strony (render → PDF → tekst jak w ATS)', () => {
       const { pdf, text: raw, pages } = await htmlToPdf(renderCvHtml(version, profile, null, 'pdf'));
       const text = raw.replace(/\s+/g, ' ');
       expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+      // Metadane CV nie zdradzają systemu ani przeglądarki autora, także w pełnym Chromium (CV_FULL_CHROMIUM=1).
+      expect(pdf.toString('latin1')).toContain('/Creator (Chromium)');
       expect(pages).toBe(1);
       expect(text).toContain('Zażółć gęślą jaźń');
       expect(text).toContain('Zofia Żółkiewska');

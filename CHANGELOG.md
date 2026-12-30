@@ -6,6 +6,20 @@ All notable changes to PolCV are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`CV_FULL_CHROMIUM=1` prints PDFs with the full Chromium instead of its headless shell.** On
+  some Windows machines every start of a headless shell process takes about 1.5 s, most likely
+  because an antivirus scans its 207 MB executable each time, and every new tab is a new process:
+  a PDF took 1.8 s on such a machine and takes 0.45 s with the full browser, which the install
+  already downloads. The PDF keeps its text, page count, layout and tags. The full browser is
+  started without the GPU and with `Chromium` as its own user agent, so a resized photo stays the
+  same byte for byte and the PDF's Creator field stays `Chromium` instead of naming the operating
+  system; pages still see `PolCV/<version>`. It is opt-in because the full browser contacts Google
+  servers by itself on every start (an update check that reports the OS version, the amount of
+  memory and the language, a request for the list of Google accounts, a connection to
+  google.com), which the headless shell never does, and it holds about twice the memory.
+
 ## [1.5.1] - 2026-12-14
 
 ### Fixed

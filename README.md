@@ -135,6 +135,7 @@ Kopia zapasowa = skopiowanie folderu `data`.
 - **„Z tego pliku nie da się odczytać tekstu”** - Twoje CV jest skanem/obrazkiem. Zapisz je ponownie jako PDF z Worda albo Google Docs.
 - **Okno `start.bat` zamyka się od razu** - uruchom je ponownie i przeczytaj komunikat; zwykle brakuje Node.js.
 - **Port 3000 zajęty** - zamknij inne okno PolCV albo ustaw inny port: w `start.bat` przed `call npm start` dopisz `set PORT=3001`.
+- **Każdy PDF powstaje o 1-2 sekundy za długo** - na niektórych komputerach z Windows okrojone Chromium („headless shell”), którym PolCV drukuje PDF, startuje wolno, np. gdy antywirus sprawdza je przy każdym uruchomieniu. Możesz wtedy włączyć pełną przeglądarkę Chromium, którą instalacja i tak pobrała: w `start.bat` przed `call npm start` dopisz `set CV_FULL_CHROMIUM=1`. Tekst i wygląd PDF są takie same. Jest wyłączona domyślnie, bo przy każdym starcie sama łączy się z serwerami Google (m.in. sprawdza aktualizacje i podaje przy tym wersję systemu, ilość pamięci i język), czego okrojone Chromium nie robi, i zajmuje ok. dwa razy więcej pamięci.
 
 ## Jakość generowania
 
