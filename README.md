@@ -85,13 +85,13 @@ Zakładka **Szukaj pracy**:
    - praca **stacjonarna/hybrydowa** w promieniu (10-100 km) od wybranego miasta,
    - praca **zdalna** z całej Polski,
    - minimalne wynagrodzenie, forma umowy, wymiar etatu, poziom (staż/junior/mid).
-3. **Propozycje i oferty** - AI proponuje 5-8 stanowisk z uzasadnieniem i tym, czego brakuje. Przy każdym są linki **Otwórz wyszukiwanie: pracuj.pl · justjoin.it · nofluffjobs · Smart Jobs · theprotocol.it** z frazą, miastem, promieniem i poziomem (Smart Jobs: z frazą i trybem pracy, theprotocol.it: bez promienia, bo portal go nie ma) - otwierasz je sam w przeglądarce, a ciekawą ofertę wklejasz w **Nowe CV**.
+3. **Propozycje i oferty** - AI proponuje 5-8 stanowisk z uzasadnieniem i tym, czego brakuje. Przy każdym są linki **Otwórz wyszukiwanie: pracuj.pl · justjoin.it · nofluffjobs · Smart Jobs · theprotocol.it** z frazą, miastem, promieniem i poziomem (Smart Jobs: z frazą i trybem pracy, theprotocol.it: bez promienia, bo portal go nie ma) - otwierasz je sam w przeglądarce, a ciekawą ofertę wklejasz w **Nowe CV**. Przy stanowisku junior linki do pracuj.pl, nofluffjobs i theprotocol.it obejmują też oferty mid, bo często mają takie same wymagania (link do justjoin.it zostaje przy samym juniorze).
 
 Pod nazwą firmy (przy ofertach, w Historii i w aplikacji) jest link **opinie na GoWork**, który otwiera wyszukiwanie opinii o pracodawcy na GoWork.pl. Program niczego z GoWork nie pobiera.
 
 ### Automatyczne wyszukiwanie ofert (domyślnie wyłączone)
 
-W **Ustawieniach** możesz włączyć wyszukiwanie, w którym program sam przeszukuje nofluffjobs i Smart Jobs (te z tych portali, których plik `robots.txt` na to pozwala), odrzuca oferty niepasujące do preferencji (seniorzy, zła umowa, za niska stawka), ocenia dopasowanie pozostałych przez AI, a **Zrób CV pod to** od razu zaczyna CV pod wybraną ofertę.
+W **Ustawieniach** możesz włączyć wyszukiwanie, w którym program sam przeszukuje nofluffjobs i Smart Jobs (te z tych portali, których plik `robots.txt` na to pozwala), odrzuca oferty niepasujące do preferencji (seniorzy, zła umowa, za niska stawka), ocenia dopasowanie pozostałych przez AI, a **Zrób CV pod to** od razu zaczyna CV pod wybraną ofertę. Przy stanowisku junior szuka też ofert mid: na nofluffjobs osobnym zapytaniem, żeby liczniejsze oferty mid nie wypchnęły juniorskich z wyników (Smart Jobs nie ma filtra poziomu, więc podaje je od razu).
 
 Włączając je, bierzesz na siebie korzystanie zgodne z regulaminami portali: tylko na własny użytek i z umiarem. Program przedstawia się jako `PolCV/<wersja>` z linkiem do tego repozytorium i wysyła kilka zapytań na stanowisko. Współrzędne miast do filtra promienia pochodzą z OpenStreetMap Nominatim (© autorzy OpenStreetMap) i są zapamiętywane lokalnie. Oferty bez podanego wynagrodzenia nie są odrzucane przez filtr kwoty.
 

@@ -20,6 +20,31 @@ All notable changes to PolCV are recorded here. The format follows
   memory and the language, a request for the list of Google accounts, a connection to
   google.com), which the headless shell never does, and it holds about twice the memory.
 
+### Changed
+
+- **A line in a Polish CV or cover letter no longer ends with a short word.** In Polish
+  typography a line should not end with a one-letter word such as "z", "w" or "i", and the preview
+  and the PDF broke lines wherever the words happened to fall: "Miałam tam kontakt z" on one line,
+  "klientami" on the next. A short word now stays with the word after it: one-letter conjunctions
+  and prepositions, two-letter ones ("we", "ze", "na", "do", "po", "od", "za", "ku", "bo", "że",
+  "by", "co", "to", "ni", "aż"), short pronouns ("go", "mu", "im", "ją", "je", "mi", "ci"), "nr",
+  a number with the word after it ("5 lat", and a phone number stays whole) and the first word of
+  a sentence with the second. The words are held together by a no-wrap span, not by non-breaking
+  spaces, so the text read from the PDF, by an ATS or by copy and paste, is the same as before. A
+  paragraph can take a line more than it did; the fit to one page works as before, smaller text
+  first and narrower margins after. English CVs and letters are unchanged.
+- **Offers for a junior role now include mid-level postings.** Mid postings often ask for the same
+  as junior ones, and the automated search asked nofluffjobs for trainee and junior offers only.
+  For a junior role the app now sends nofluffjobs a second request for mid offers, apart from the
+  junior one, so that the more numerous mid offers cannot push junior ones off the result pages
+  the app reads; this doubles the nofluffjobs requests for such a role. If the second request
+  fails, the junior offers are kept. When more offers pass your preferences than the AI rates, a
+  mid-only offer goes after the others with an equally relevant title, and the AI is told that
+  the mid level alone is no reason for a low rating. Smart Jobs has no level filter and gave mid
+  offers already. The search links for a junior role on pracuj.pl, nofluffjobs and theprotocol.it
+  ask for the mid level too; the justjoin.it link still asks for junior only, because the way its
+  address takes two levels has not been checked. Roles at internship level are searched as before.
+
 ## [1.5.1] - 2026-12-14
 
 ### Fixed

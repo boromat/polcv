@@ -202,6 +202,24 @@ describe('długie wywołania AI nie cofają równoległych zmian', () => {
     expect(c.offers.r1.items[0].id).toBe('r1-1');
   });
 
+  it('findOffers: przy stanowisku junior oferty z samego poziomu mid nie zabierają miejsca juniorskim w ocenie AI', async () => {
+    const p = await withProposals();
+    await store.updateCareer(p.id, (c) => {
+      c.proposals!.roles[1].seniority = 'mid';
+    });
+    // 20 nowszych ofert mid i jedna starsza juniorska, tytuły równie trafne; do oceny AI trafia 20 ofert.
+    const mids = Array.from({ length: 20 }, (_, i) => ({ ...lead(`mid-${i}`), seniority: 'Mid', publishedAt: '2026-02-01' }));
+    const junior = { ...lead('junior'), seniority: 'Junior / Mid', publishedAt: '2026-01-01' };
+    vi.mocked(search.searchRole).mockImplementation(async () => ({ kept: [...mids, junior].map((l) => ({ ...l })), excluded: [], stats: {}, errors: [], scanned: 21 }));
+    const forJunior = (await career.findOffers(p.id, 'r1')).offers.r1.items.map((l) => l.id);
+    expect(forJunior).toHaveLength(20);
+    expect(forJunior[0]).toBe('junior');
+    // Stanowisko mid: oferty mid są jego poziomem, więc decyduje data.
+    const forMid = (await career.findOffers(p.id, 'r2')).offers.r2.items.map((l) => l.id);
+    expect(forMid).toHaveLength(20);
+    expect(forMid).not.toContain('junior');
+  });
+
   it('findOffers: wynik dla starych propozycji jest pomijany', async () => {
     const p = await withProposals();
     const gate = deferred<ReturnType<typeof found>>();

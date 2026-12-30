@@ -167,6 +167,8 @@ export const career: Record<string, string> = {
 
   // CareerPage: stanowiska i oferty
   'dopasowanie: {fit}': 'match: {fit}',
+  'Wyszukiwanie obejmuje też oferty mid: często mają takie same wymagania jak junior.':
+    'The search covers mid-level offers too: they often ask for the same as junior ones.',
   'Szukam…': 'Searching…',
   'Odśwież oferty': 'Refresh offers',
   'Szukaj ofert': 'Find job offers',

@@ -19,6 +19,7 @@ import { checkFormat, FORMAT_MAX, withoutClause } from '../server/ats/formatChec
 import { aiScore, buildReport, honestReport } from '../server/ats/score';
 import { pendingSuggestions, shortCompany } from '../server/services';
 import { blankContent, cv, posting, profile, review } from './fixtures';
+import { htmlText } from './html';
 
 const fact = (text: string, id = 'x') => ({ id, text, status: 'fact' as const, reason: '', fallbackText: '', sourceIds: [] });
 const content = (patch: Partial<CvContent>): CvContent => ({ ...blankContent, ...patch });
@@ -466,12 +467,13 @@ describe('kontrole formatu', () => {
 
 describe('render do oceny', () => {
   it("tryb 'ats' pokazuje oczekującą sugestię w wersji bezpiecznej", () => {
+    // Sam tekst, bez znaczników: krótkie słowa ("o") są sklejone z następnym wyrazem osobnym znacznikiem.
     const html = renderCvHtml(cv, profile, null, 'ats');
-    expect(html).not.toContain('o ok. 30%');
+    expect(htmlText(html)).not.toContain('o ok. 30%');
     expect(html).toContain('Rozwijanie zasięgu profilu');
     expect(html).not.toContain('<mark');
     // zaakceptowana sugestia zostaje
-    expect(renderCvHtml({ ...cv, decisions: { b2: 'accepted' } }, profile, null, 'ats')).toContain('o ok. 30%');
+    expect(htmlText(renderCvHtml({ ...cv, decisions: { b2: 'accepted' } }, profile, null, 'ats'))).toContain('o ok. 30%');
   });
 
   it("oczekująca sugestia bez wersji bezpiecznej znika w trybie 'ats' i w treści do oceny", () => {

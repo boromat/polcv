@@ -49,11 +49,26 @@ describe('linki do wyszukiwarek portali', () => {
   it('theprotocol.it: poziom, tryb pracy i miasto w ścieżce, fraza w kw', () => {
     const url = theprotocol(prefs);
     expect(url.origin).toBe('https://theprotocol.it');
-    expect(url.pathname).toBe('/filtry/trainee,assistant,junior;p/stacjonarna;rw/lodz;wp');
+    expect(url.pathname).toBe('/filtry/trainee,assistant,junior,mid;p/stacjonarna;rw/lodz;wp');
     expect(Object.fromEntries(url.searchParams)).toEqual({ kw: 'księgowy' });
-    expect(theprotocol({ ...prefs, hybrid: true }).pathname).toBe('/filtry/trainee,assistant,junior;p/stacjonarna,hybrydowa;rw/lodz;wp');
+    expect(theprotocol({ ...prefs, hybrid: true }).pathname).toBe('/filtry/trainee,assistant,junior,mid;p/stacjonarna,hybrydowa;rw/lodz;wp');
     expect(theprotocol({ ...prefs, city: '', remote: true }, { ...role, seniority: 'mid' }).pathname).toBe('/filtry/junior,mid;p/zdalna;rw');
     // Bez miasta i bez pracy zdalnej: sam poziom, oferty z całego portalu.
-    expect(theprotocol({ ...prefs, city: '' }).pathname).toBe('/filtry/trainee,assistant,junior;p');
+    expect(theprotocol({ ...prefs, city: '' }).pathname).toBe('/filtry/trainee,assistant,junior,mid;p');
+  });
+
+  it('stanowisko junior: linki obejmują też poziom mid (poza justjoin.it), staż zostaje bez mid', () => {
+    const levels = (r: RoleProposal) => {
+      const url = (name: string) => new URL(portalLinks(r, prefs).find((l) => l.name === name)!.url);
+      return {
+        pracuj: url('pracuj.pl').searchParams.get('et'),
+        justjoin: url('justjoin.it').searchParams.get('experience-level'),
+        nofluff: /seniority=(\S+)/.exec(url('nofluffjobs').searchParams.get('criteria')!)?.[1],
+        theprotocol: url('theprotocol.it').pathname.split('/')[2],
+      };
+    };
+    expect(levels(role)).toEqual({ pracuj: '1,2,3,17,4', justjoin: 'junior', nofluff: 'trainee,junior,mid', theprotocol: 'trainee,assistant,junior,mid;p' });
+    expect(levels({ ...role, seniority: 'staż' })).toEqual({ pracuj: '1,2,3', justjoin: 'junior', nofluff: 'trainee,junior', theprotocol: 'trainee,assistant,junior;p' });
+    expect(levels({ ...role, seniority: 'mid' })).toEqual({ pracuj: '2,17,4', justjoin: 'mid', nofluff: 'junior,mid', theprotocol: 'junior,mid;p' });
   });
 });

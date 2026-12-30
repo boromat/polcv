@@ -1,4 +1,4 @@
-import type { Career, CareerPrefs, CareerTurn, Profile } from '../shared/schemas';
+import type { Career, CareerPrefs, CareerTurn, JobLead, Profile } from '../shared/schemas';
 import { companyCore } from '../shared/gowork';
 import * as store from './storage/store';
 import { HttpError, newId, nowIso } from './storage/store';
@@ -9,6 +9,9 @@ import { tr } from './i18n';
 
 const MAX_RANKED = 20;
 const MAX_EXCLUDED = 10;
+
+/** Oferta z samego poziomu mid ("Mid", "Regular"), bez juniora ani stażu w opisie poziomu. */
+const midOnly = (l: JobLead) => /(?<!\p{L})(mid|regular)(?!\p{L})/iu.test(l.seniority) && !/junior|młodsz|trainee|asystent|praktyk|staż/i.test(l.seniority);
 
 /** Jedna tura rozmowy: zapis wiadomości kandydata, odpowiedź doradcy, preferencje i nowe fakty do profilu. */
 export async function chat(profileId: string, message: string): Promise<Career> {
@@ -124,10 +127,13 @@ export async function findOffers(profileId: string, roleId: string): Promise<Car
 
   const { kept, excluded, stats, errors, scanned } = await searchRole(role, career.prefs);
   // Najpierw oferty z frazą w tytule, potem najnowsze - do oceny AI trafia ograniczona liczba.
+  // Przy stanowisku junior albo stażu oferty z samego poziomu mid idą za pozostałymi z równie trafnym tytułem:
+  // są szukane dodatkowo i nie mogą zabrać miejsca ofertom juniorskim.
   const words = [...role.keywords, role.title].flatMap((k) => normalize(k).split(' ')).filter((w) => w.length > 3);
   const relevance = (t: string) => words.filter((w) => normalize(t).includes(w.slice(0, 5))).length;
+  const later = (l: JobLead) => (role.seniority !== 'mid' && midOnly(l) ? 1 : 0);
   const pick = (list: typeof kept, n: number) =>
-    list.sort((a, b) => relevance(b.title) - relevance(a.title) || b.publishedAt.localeCompare(a.publishedAt)).slice(0, n);
+    list.sort((a, b) => relevance(b.title) - relevance(a.title) || later(a) - later(b) || b.publishedAt.localeCompare(a.publishedAt)).slice(0, n);
   const items = pick(kept, MAX_RANKED);
   // Odrzucone przez preferencje też oceniamy - kandydat może zdecydować, że np. B2B jednak wchodzi w grę.
   const extra = pick(excluded, MAX_EXCLUDED);
