@@ -6,6 +6,8 @@ All notable changes to PolCV are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-31
+
 ### Added
 
 - **`CV_FULL_CHROMIUM=1` prints PDFs with the full Chromium instead of its headless shell.** On
@@ -538,7 +540,8 @@ All notable changes to PolCV are recorded here. The format follows
 First public release: a CV tailored to one job posting, scored the way an ATS and an AI recruiter
 would, with a career advisor, interview prep, cover letters and optional masking with polanon.
 
-[Unreleased]: https://github.com/boromat/polcv/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/boromat/polcv/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/boromat/polcv/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/boromat/polcv/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/boromat/polcv/compare/v1.4.3...v1.5.0
 [1.4.3]: https://github.com/boromat/polcv/compare/v1.4.2...v1.4.3
