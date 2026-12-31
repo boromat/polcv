@@ -68,6 +68,12 @@ All notable changes to PolCV are recorded here. The format follows
   from a posting is unchanged. domutils 3.2.2 stays under cheerio and htmlparser2 with six
   advisories about very deeply nested pages: its fix is in 4.1, which cheerio's selector engine
   cannot use until cheerio itself is released on it.
+- **The build and development tools are updated past known flaws.** Vite 8.3.5 had an advisory of
+  critical severity: its development server, when opened to the network with `--host`, ran code
+  sent to it in a request. PolCV builds its interface with Vite and starts that server only for
+  `npm run dev`, on this computer alone, so `start.bat` was never affected, but GitHub flagged it.
+  minimatch 11.0.10, which ESLint brings, had three advisories of low and medium severity. Vite
+  8.4.6 and minimatch 11.0.31 fix them.
 
 ## [1.5.1] - 2026-12-14
 
