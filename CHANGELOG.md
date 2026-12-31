@@ -56,6 +56,19 @@ All notable changes to PolCV are recorded here. The format follows
   merge: package-lock.json", run `git checkout -- package-lock.json` in the PolCV folder once and
   update again.
 
+### Security
+
+- **A posting page is parsed with parse5 8.1.1.** cheerio 1.2.0, the newest release, asks for
+  parse5 7, and 7.3.0 has an advisory of high severity: two low surrogates in a row make the
+  parser throw, so a posting with such a description in its JSON-LD ended with an error instead of
+  its text. The fix exists only in 8.1.1, which the next cheerio already uses, so an
+  `overrides` entry in `package.json` holds parse5 there until that release. css-what, which reads
+  the selectors written in PolCV's own code, is held at 8.1.0 the same way (three advisories of
+  medium severity), and linkedom's copy of domutils moves to 4.1.2 within its range. The text read
+  from a posting is unchanged. domutils 3.2.2 stays under cheerio and htmlparser2 with six
+  advisories about very deeply nested pages: its fix is in 4.1, which cheerio's selector engine
+  cannot use until cheerio itself is released on it.
+
 ## [1.5.1] - 2026-12-14
 
 ### Fixed
