@@ -108,6 +108,17 @@ describe('pobieranie ogłoszenia z linku do pliku', () => {
     expect(headers['User-Agent']).toBe(APP_UA);
     expect(APP_UA).toBe(`PolCV/${VERSION} (+https://github.com/boromat/polcv)`);
   });
+
+  // parse5 przed 8.1.1 rzucał na takim tekście RangeError (GHSA-wp8c-jm64-5g84) i ogłoszenie się nie wczytywało.
+  // cheerio 1.2.0 prosi o parse5 7, więc nowszą wersję trzyma wpis `overrides` w package.json.
+  it('opis w JSON-LD z dwoma młodszymi surogatami pod rząd czyta się jak każdy inny', async () => {
+    const description = `<p>Zepsuty znak: \\udc00\\udc00</p>${[...POSTING, ...POSTING].map((l) => `<p>${l}</p>`).join('')}`;
+    const ld = `{"@context":"https://schema.org","@type":"JobPosting","title":"Analityk danych","description":${JSON.stringify(description).replace(/\\\\u/g, '\\u')}}`;
+    serve(`<html><head><script type="application/ld+json">${ld}</script></head><body><div id="app"></div></body></html>`, 'text/html; charset=utf-8');
+    const res = await fetchPosting('https://example.com/oferta');
+    expect(res.method).toBe('json-ld');
+    expect(res.text).toContain('Power BI');
+  });
 });
 
 describe('strona, która blokuje automaty', () => {
